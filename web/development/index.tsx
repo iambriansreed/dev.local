@@ -27,6 +27,7 @@ export function Page(): Skrapa.Page {
                 </a>
                 <nav>
                     <a href="./">Home</a>
+                    <a href="changelog/">Changelog</a>
                     <GitHubLink />
                 </nav>
             </header>

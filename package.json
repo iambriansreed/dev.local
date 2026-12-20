@@ -18,9 +18,10 @@
         "start": "npm run server",
         "release": "node .scripts/release.ts",
         "typecheck": "tsc -p .scripts",
-        "test": "npm run test:server && npm run test:scripts",
+        "test": "npm run test:server && npm run test:scripts && npm run test:web",
         "test:server": "tsx --test \"server/src/**/*.test.ts\"",
-        "test:scripts": "tsx --test \".scripts/**/*.test.ts\""
+        "test:scripts": "tsx --test \".scripts/**/*.test.ts\"",
+        "test:web": "tsx --test \"web/**/*.test.ts\""
     },
     "devDependencies": {
         "@types/node": "26.6.4",

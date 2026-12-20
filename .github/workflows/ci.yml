@@ -62,6 +62,9 @@ jobs:
             - name: Test the server
               run: npm run test:server
 
+            - name: Test the website
+              run: npm run test:web
+
             - name: Test the app
               run: app/scripts/test.sh
 

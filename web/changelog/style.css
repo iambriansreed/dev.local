@@ -1,0 +1,59 @@
+.center .prose {
+    max-width: 42rem;
+    width: 100%;
+}
+
+.center h1 {
+    font-size: 2.25rem;
+}
+
+/* One release per block, a rule between them */
+.release + .release {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+}
+
+/* The version and its date on one line */
+.release-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.prose .release-head h2 {
+    margin: 0;
+    font-size: 1.35rem;
+}
+
+.release-head h2 a {
+    text-decoration: none;
+}
+
+.release-head h2 a:hover {
+    color: var(--accent-hover);
+}
+
+.release-head time {
+    color: var(--muted);
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.changelog li a {
+    color: var(--accent-hover);
+}
+
+/* The commit a change came from: there for anyone who wants it, quiet for everyone else */
+.changelog li a.commit {
+    font-family: ui-monospace, monospace;
+    font-size: 0.8em;
+    color: var(--muted);
+    text-decoration-color: color-mix(in srgb, var(--muted) 40%, transparent);
+}
+
+.changelog li a.commit:hover {
+    color: var(--text);
+}

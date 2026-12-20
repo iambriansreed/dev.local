@@ -36,6 +36,7 @@ export function Page(): Skrapa.Page {
                 </a>
                 <nav>
                     <a href="development/">Development</a>
+                    <a href="changelog/">Changelog</a>
                     <GitHubLink />
                 </nav>
             </header>
@@ -121,14 +122,14 @@ export function Page(): Skrapa.Page {
                             Everything that is running sits at the top of the menu, with a green light, its
                             title and its address. Click one to open it in Chrome. Its submenu edits it,
                             opens its folder in VS Code, clones it as the start of a new app, shows its log,
-                            and, last, stops it.
+                            and, last, restarts or stops it.
                         </p>
                         <img
                             class="screenshot"
                             src="01-menu-running.svg"
-                            alt="The dev.localhost menu: nginx running, Storefront and Northwind running with their hosts, and Storefront's submenu with Edit, Open, Clone, Log and Stop"
+                            alt="The dev.localhost menu: nginx running, Storefront and Northwind running with their hosts, and Storefront's submenu with Edit, Open, Clone, Log, Restart and Stop"
                             width="580"
-                            height="280"
+                            height="300"
                             loading="lazy"
                             decoding="async"
                         />
@@ -179,7 +180,7 @@ export function Page(): Skrapa.Page {
                             src="04-menu-nginx-stopped.svg"
                             alt="nginx stopped, its submenu offering Log and Start, with the apps still listed"
                             width="540"
-                            height="260"
+                            height="290"
                             loading="lazy"
                             decoding="async"
                         />

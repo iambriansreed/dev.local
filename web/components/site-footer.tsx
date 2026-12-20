@@ -3,14 +3,16 @@ import { version } from '../version.json';
 
 /**
  * Every page's footer: the app's version and build number (as its About panel shows
- * them), the credit, and what the site is built with.
+ * them, linking to the changelog), the credit, and what the site is built with.
  */
 export function SiteFooter() {
     return (
         <footer class="site-footer">
             <p>
-                v{version}
-                {buildNumber ? ` (${buildNumber})` : ''}
+                <a href="changelog/">
+                    v{version}
+                    {buildNumber ? ` (${buildNumber})` : ''}
+                </a>
             </p>
             <p>
                 Made with{' '}
