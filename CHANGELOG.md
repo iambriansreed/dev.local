@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.3](https://github.com/iambriansreed/dev.local/compare/v0.1.2...v0.1.3) (2026-12-20)
+
+
+### Features
+
+* **web:** add a changelog page and show Restart in the menu screenshots ([9ec4bfb](https://github.com/iambriansreed/dev.local/commit/9ec4bfbfedde1d9b8181ceed66fa96053d228ec4))
+
 ## [0.1.2](https://github.com/iambriansreed/dev.local/compare/v0.1.1...v0.1.2) (2026-12-20)
 
 
