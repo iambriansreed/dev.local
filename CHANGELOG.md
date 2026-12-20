@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.2](https://github.com/iambriansreed/dev.local/compare/v0.1.1...v0.1.2) (2026-12-20)
+
+
+### Features
+
+* **app:** restart a running app from the menu bar ([a16750a](https://github.com/iambriansreed/dev.local/commit/a16750a2952ac5bdc060287f969c5aa3d9c3d233))
+
 ## [0.1.1](https://github.com/iambriansreed/dev.local/compare/v0.1.0...v0.1.1) (2026-10-13)
 
 
