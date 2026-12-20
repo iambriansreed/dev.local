@@ -54,8 +54,21 @@ struct AppFieldsGrid: View {
         panel.prompt = "Choose"
         panel.message = "Choose the app folder"
         let start = form.path.trimmingCharacters(in: .whitespaces)
-        if !start.isEmpty { panel.directoryURL = URL(fileURLWithPath: (start as NSString).expandingTildeInPath) }
-        if panel.runModal() == .OK, let url = panel.url { form.path = url.path }
+        if !start.isEmpty {
+            let url = URL(fileURLWithPath: (start as NSString).expandingTildeInPath)
+            var isDirectory: ObjCBool = false
+            if FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory), isDirectory.boolValue {
+                panel.directoryURL = url
+            }
+        }
+        let selected: (NSApplication.ModalResponse) -> Void = { response in
+            if response == .OK, let url = panel.url { form.path = url.path }
+        }
+        if let window = NSApp.keyWindow ?? NSApp.mainWindow {
+            panel.beginSheetModal(for: window, completionHandler: selected)
+        } else {
+            panel.begin(completionHandler: selected)
+        }
     }
 }
 

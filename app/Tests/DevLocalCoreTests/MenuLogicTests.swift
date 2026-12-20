@@ -86,12 +86,12 @@ final class MenuLogicTests: XCTestCase {
         XCTAssertNil(find(menu, titled: "playground.localhost")?.detail)
     }
 
-    // The running app's submenu: Edit, Open, Clone, Log, then Stop below a separator.
+    // The running app's submenu: Edit, Open, Clone, Log, then Restart and Stop below a separator.
     func testRunningSubmenuMatchesTheMock() {
         let menu = buildMenu(MenuInput(state: state([proxy("shop", port: 3000, devRunning: true)]), ownedNames: ["shop"]))
         let submenu = find(menu, titled: "shop.localhost")!.submenu!
-        XCTAssertEqual(outline(submenu), ["Edit", "Open", "Clone", "Log", "-", "Stop"])
-        XCTAssertEqual(items(submenu).map(\.glyph), [.edit, .code, .clone, .terminal, .stop])
+        XCTAssertEqual(outline(submenu), ["Edit", "Open", "Clone", "Log", "-", "Restart", "Stop"])
+        XCTAssertEqual(items(submenu).map(\.glyph), [.edit, .code, .clone, .terminal, .restart, .stop])
         XCTAssertEqual(find(submenu, titled: "Edit")?.action, .edit(name: "shop"))
         XCTAssertEqual(find(submenu, titled: "Clone")?.action, .clone(name: "shop"))
     }
@@ -100,7 +100,7 @@ final class MenuLogicTests: XCTestCase {
     func testShowLogForAnAppStartedByHand() {
         let menu = buildMenu(MenuInput(state: state([proxy("api", port: 3000, devRunning: true)]), owners: ["api": .iterm]))
         let submenu = find(menu, titled: "api.localhost")!.submenu!
-        XCTAssertEqual(outline(submenu), ["Edit", "Open", "Clone", "Show Log", "-", "Stop"])
+        XCTAssertEqual(outline(submenu), ["Edit", "Open", "Clone", "Show Log", "-", "Restart", "Stop"])
         XCTAssertEqual(find(submenu, titled: "Show Log")?.enabled, true)
     }
 
@@ -224,6 +224,30 @@ final class MenuLogicTests: XCTestCase {
         let row = find(buildMenu(MenuInput(state: state([proxy("down", port: 3001, title: "Down")]), live: live, starting: ["down"])), titled: "Down")!
         XCTAssertEqual(row.dot, .on)
         XCTAssertEqual(row.detail, "down.localhost")
+    }
+
+    // Restart runs the app's command again, so it needs the app path, and leaves the menu open.
+    func testRestartNeedsAnAppPath() {
+        let menu = buildMenu(MenuInput(state: state([
+            proxy("up", port: 3000, devRunning: true),
+            proxy("blog", port: 3001, path: nil, devRunning: true),
+        ])))
+        let restart = find(find(menu, titled: "up.localhost")!.submenu!, titled: "Restart")
+        XCTAssertEqual(restart?.action, .restart(name: "up"))
+        XCTAssertEqual(restart?.enabled, true)
+        XCTAssertEqual(restart?.keepsMenuOpen, true)
+        let pathless = find(find(menu, titled: "blog.localhost")!.submenu!, titled: "Restart")
+        XCTAssertEqual(pathless?.enabled, false)
+        XCTAssertEqual(pathless?.action, MenuAction.none)
+        XCTAssertNotNil(pathless?.tooltip)
+    }
+
+    // A restart whose old server still answers says so where Restart was.
+    func testRestartingAppSaysSo() {
+        let menu = buildMenu(MenuInput(state: state([proxy("up", port: 3000, devRunning: true)]), starting: ["up"]))
+        let submenu = find(menu, titled: "up.localhost")!.submenu!
+        XCTAssertEqual(find(submenu, titled: "Restarting…")?.enabled, false)
+        XCTAssertNil(find(submenu, titled: "Restart"))
     }
 
     // An app on its way down says so where Stop was.

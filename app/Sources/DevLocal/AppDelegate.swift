@@ -160,6 +160,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Task { await model.start(name) }
         case let .stop(name):
             Task { await model.stop(name) }
+        case let .restart(name):
+            Task { await model.restart(name) }
         case let .log(name):
             Launch.openLog(commandFile: logsDirectory.appendingPathComponent("apps/\(name).command"))
         case let .showLog(name):

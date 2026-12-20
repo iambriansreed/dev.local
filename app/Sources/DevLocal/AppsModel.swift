@@ -267,8 +267,18 @@ final class AppsModel {
     func restart(_ name: String) async {
         guard !busy else { return }
         starting.insert(name)
+        onChange?()
         guard let result = await perform({ try await api.restartDev(name) }) else { starting.remove(name); return }
-        if result.ok != true { starting.remove(name); banner(.error, result.failure) }
+        if result.ok != true {
+            starting.remove(name)
+            banner(.error, result.failure)
+            return
+        }
+        // A push while the old server still answered settled the wait early; the new one is
+        // only now on its way up.
+        starting.insert(name)
+        onChange?()
+        Task { try? await Task.sleep(nanoseconds: 60_000_000_000); starting.remove(name) }
     }
 
     func openInEditor(_ name: String) async {

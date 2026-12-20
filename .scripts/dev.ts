@@ -21,7 +21,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import net from 'node:net';
-import { spawn, type ChildProcess } from 'node:child_process';
+import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { placeMarketingFirst } from './marketing-site';
 
 process.chdir(path.join(import.meta.dirname, '..'));
@@ -195,18 +195,78 @@ try {
     console.error(`could not place marketing.json first: ${error instanceof Error ? error.message : error}`);
 }
 
-// A server already on the API socket would be attached to instead of started, and it would not be
-// this checkout's code. (A file there with nothing listening is a crash's leftover; the server
-// clears that itself.)
+// Stop a server left by an earlier dev loop or the installed app so this run owns its server.
 const SOCKET = path.join(os.homedir(), '.dev.localhost', 'server.sock');
-const taken = await new Promise<boolean>((resolve) => {
-    const socket = net.connect(SOCKET);
-    socket.once('connect', () => (socket.destroy(), resolve(true)));
-    socket.once('error', () => resolve(false));
-});
-if (taken) {
-    console.error(`a dev.localhost server is already listening on ${SOCKET} (an old dev loop or the installed app?). Stop it first.`);
+if (!(await stopSocketServer())) {
     process.exit(1);
+}
+
+async function stopSocketServer(): Promise<boolean> {
+    if (!(await canConnect())) return true;
+
+    const result = spawnSync('lsof', ['-nP', '-a', '-Fpn', '-U', SOCKET], { encoding: 'utf8' });
+    if (result.error) {
+        console.error(`could not find the process listening on ${SOCKET}: ${result.error.message}`);
+        return false;
+    }
+    if (result.status !== 0 && result.status !== 1) {
+        console.error(`could not inspect ${SOCKET}: ${result.stderr.trim() || `lsof exited with status ${result.status}`}`);
+        return false;
+    }
+
+    const pids: number[] = [];
+    let pid: number | undefined;
+    for (const field of result.stdout.split('\n')) {
+        if (field.startsWith('p')) {
+            const parsed = Number(field.slice(1));
+            pid = Number.isSafeInteger(parsed) ? parsed : undefined;
+        } else if (field === `n${SOCKET}` && pid !== undefined && !pids.includes(pid)) {
+            pids.push(pid);
+        }
+    }
+
+    if (pids.length === 0) {
+        if (!(await canConnect())) return true;
+        console.error(`a dev.localhost server is listening on ${SOCKET}, but its process could not be identified.`);
+        return false;
+    }
+
+    for (const owner of pids) {
+        try {
+            process.kill(owner, 'SIGTERM');
+        } catch (error) {
+            const code = error instanceof Error && 'code' in error ? error.code : undefined;
+            if (code !== 'ESRCH') {
+                console.error(`could not stop the process listening on ${SOCKET} (PID ${owner}): ${error}`);
+                return false;
+            }
+        }
+    }
+
+    const deadline = Date.now() + 3000;
+    while (Date.now() < deadline) {
+        if (!(await canConnect())) {
+            console.error(`stopped the existing dev.localhost server (PID${pids.length === 1 ? '' : 's'} ${pids.join(', ')}).`);
+            return true;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+
+    console.error(`the existing dev.localhost server (PID${pids.length === 1 ? '' : 's'} ${pids.join(', ')}) did not stop within 3 seconds.`);
+    return false;
+}
+
+function canConnect(): Promise<boolean> {
+    return new Promise((resolve) => {
+        const socket = net.connect(SOCKET);
+        const done = (connected: boolean) => {
+            socket.destroy();
+            resolve(connected);
+        };
+        socket.once('connect', () => done(true));
+        socket.once('error', () => done(false));
+        socket.setTimeout(1000, () => done(false));
+    });
 }
 
 // The server is compiled here and run by the app, as in an installed one. tsc is the repo's own,

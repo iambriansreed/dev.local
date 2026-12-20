@@ -17,6 +17,8 @@ public enum MenuAction: Equatable, Sendable {
     case open(url: String, browser: Browser)
     case start(name: String)
     case stop(name: String)
+    /// Stop the app's dev server, wait for its port to free, and start it again.
+    case restart(name: String)
     /// Terminal opens the log the server tees this app's output into.
     case log(name: String)
     /// Focus the terminal tab or window that runs an app the server did not start.
@@ -38,7 +40,7 @@ public enum MenuAction: Equatable, Sendable {
 
 /// The menu's glyphs (app/scripts/glyphs.mjs), drawn as template images.
 public enum Glyph: String, Equatable, Sendable, CaseIterable {
-    case edit, code, clone, terminal, play, stop, plus, gear, power, warning
+    case edit, code, clone, terminal, play, stop, restart, plus, gear, power, warning
 }
 
 /// The status light at the head of a row: green and filled when up, grey and hollow when not,
@@ -230,7 +232,7 @@ func nginxItem(running: Bool, installed: Bool, pending: Bool = false) -> MenuIte
 }
 
 /// One app that is answering. Clicking it opens it; its submenu is Edit, Open, Clone, Log
-/// (or Show Log), then Stop below a separator.
+/// (or Show Log), then Restart and Stop below a separator.
 func runningItem(_ proxy: ProxyState, _ input: MenuInput) -> MenuItem {
     // Loading until its port answers: nothing to open yet, and the host says what is happening.
     let loading = input.starting.contains(proxy.name) && !isRunning(proxy, live: input.live)
@@ -247,6 +249,8 @@ func runningItem(_ proxy: ProxyState, _ input: MenuInput) -> MenuItem {
         )
     }
     let hasPath = proxy.path != nil
+    // Asked to start while its port still answers: a restart whose old server has not gone yet.
+    let restarting = input.starting.contains(proxy.name) && !loading
 
     // While it loads there is nothing to open, but its log is the useful thing to look at.
     let action: MenuAction
@@ -275,6 +279,14 @@ func runningItem(_ proxy: ProxyState, _ input: MenuInput) -> MenuItem {
             .item(MenuItem(title: "Clone", glyph: .clone, action: .clone(name: proxy.name))),
             .item(log),
             .separator,
+            .item(restarting
+                ? MenuItem(id: "restart:\(proxy.name)", title: "Restarting…", glyph: .restart, enabled: false, keepsMenuOpen: true)
+                : MenuItem(
+                    id: "restart:\(proxy.name)", title: "Restart", glyph: .restart,
+                    enabled: hasPath && !input.stopping.contains(proxy.name),
+                    tooltip: hasPath ? nil : "Add an app path (via Edit) to restart the dev server from here",
+                    action: hasPath ? .restart(name: proxy.name) : .none, keepsMenuOpen: true
+                )),
             .item(input.stopping.contains(proxy.name)
                 ? MenuItem(id: "stop:\(proxy.name)", title: "Stopping…", glyph: .stop, enabled: false, keepsMenuOpen: true)
                 : MenuItem(id: "stop:\(proxy.name)", title: "Stop", glyph: .stop, action: .stop(name: proxy.name), keepsMenuOpen: true)),
